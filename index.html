@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<title>Zebrania</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Zebrania"><link rel="apple-touch-icon" href="ikona.png"><link rel="icon" href="ikona.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1015);--ink:light-dark(#23141b,#f4e9ee);--soft:light-dark(#6d5661,#bfa7b1);--band:light-dark(#5b1a38,#3d1026);--on:#fff;--line:light-dark(#e6d9df,#3f2a34);--fill:light-dark(#f8f1f4,#271820);--acc:light-dark(#b3124f,#ff86ae);--accon:light-dark(#fff,#2a0817)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.in{max-width:760px;margin:auto;padding-inline:18px}[hidden]{display:none!important}
+.p{background:var(--acc);color:var(--accon);border-radius:12px;padding:10px 18px;font-weight:600;white-space:nowrap}.p:disabled{opacity:.5}
+.s{background:var(--fill);border-radius:12px;padding:10px 16px;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--band);color:var(--on);padding-top:18px}
+.wk{display:flex;align-items:center;gap:8px;justify-content:space-between}.wk button{width:44px;font-size:24px;border-radius:50%;flex:none}.wk button:disabled{opacity:.25}
+h1{font:600 clamp(24px,7vw,34px)/1.1 Literata,Georgia,serif;margin:0;text-align:center;text-wrap:balance}
+#now{text-align:center;margin:4px 0 14px;font-size:14px;opacity:.85}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px}.tabs button{border-radius:14px 14px 0 0;font-weight:600;opacity:.8;padding:12px}.tabs [aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+</style>
+<header><div class="in"><div class="wk"><button id="prev" aria-label="Poprzedni tydzień">‹</button><h1 id="wl">Odpowiedzi na zebrania</h1><button id="next" aria-label="Następny tydzień">›</button></div><p id="now">Wczytuję…</p>
+<div class="tabs" role="tablist"><button role="tab" id="tn" aria-selected="true">Niedziela</button><button role="tab" id="tt" aria-selected="false">W tygodniu</button></div></div></header>
+<style>
+main{padding-block:22px 130px}h2{font:600 23px/1.2 Literata,Georgia,serif;margin:0;text-wrap:balance}
+.sec{margin-bottom:38px}.pub{margin:6px 0 14px;color:var(--soft);font-size:14px}.pub a{color:var(--acc)}
+.all{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.ch{display:flex;flex-wrap:wrap;gap:6px}.ch button{padding:7px 11px;border-radius:99px;background:var(--fill);font-size:14px;font-weight:500;color:var(--ink)}.ch [aria-pressed=true]{background:var(--acc);color:var(--accon);font-weight:600}
+.q{border-top:1px solid var(--line);padding:18px 0 12px}.q h3{margin:0 0 10px;font-size:16px;line-height:1.35;font-weight:600}.q h3 span{color:var(--acc);margin-right:6px}
+.a{font:400 18px/1.55 Literata,Georgia,serif;margin:14px 0 4px;white-space:pre-line}.src{margin:4px 0;font-size:14px;color:var(--soft)}.src a{color:var(--acc);overflow-wrap:anywhere}
+.act{display:flex;flex-wrap:wrap;gap:0 18px}.act button{color:var(--acc);font-weight:600;font-size:14px;padding:0}
+textarea{width:100%;min-height:130px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--fill);font:400 17px/1.5 Literata,Georgia,serif}
+.no{color:var(--soft)}.empty{padding:36px 0;text-align:center}.empty p{max-width:34em;margin:8px auto 18px;color:var(--soft)}
+.bar{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0 max(12px,env(safe-area-inset-bottom))}.bar .in{display:flex;align-items:center;gap:14px;justify-content:space-between}.bar span{font-size:14px;color:var(--soft)}
+</style>
+<main class="in" id="main"></main>
+<div class="bar" id="bar" hidden><div class="in"><span id="sum"></span><button class="p" id="mk">Zrób plik</button></div></div>
+<style>
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,100%);max-width:100%;max-height:92dvh;margin:auto auto 0;border-radius:22px 22px 0 0}dialog::backdrop{background:#0009}@media(min-width:640px){dialog{margin:auto;border-radius:22px}}
+dialog>div{padding:20px 18px 26px}.dh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+dialog h4{margin:20px 0 6px;font-size:16px}dialog p{margin:4px 0 10px}dialog label{display:flex;gap:10px;align-items:flex-start;padding:9px 0}dialog input[type=checkbox],dialog input[type=radio]{width:22px;height:22px;accent-color:var(--acc);flex:none;margin:1px 0}
+#file{width:100%;padding:12px;background:var(--fill);border-radius:12px}#msg{font-weight:600}.warn{color:var(--acc);font-weight:500}#msg.bad{color:var(--acc)}dialog ol{padding-left:22px;margin:6px 0}dialog li{margin:6px 0}details{border-top:1px solid var(--line);margin-top:12px}summary{padding:12px 0;font-weight:600;cursor:pointer;min-height:44px}.w{width:100%}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><div><div class="dh"><h2 id="dt">Plik do JW Library</h2><button class="s" id="cl">Zamknij</button></div>
+<h4>Co wpisać</h4><div id="pick"></div>
+<div id="mem" hidden><h4>Bez wczytywania</h4><p>Nowy plik powstanie z kopii zapamiętanej na tym telefonie, z <b id="mw"></b>.</p><p class="warn">Co dodasz w JW Library po tej dacie (podkreślenia, notatki, odpowiedzi), zniknie po przywróceniu. Jeśli coś dodałeś, wczytaj nowszą kopię.</p><button class="s" id="nw">Wczytaj nowszą kopię</button></div>
+<div id="ask"><h4>Kopia z JW Library</h4><p id="askt">Wczytaj ją tylko ten jeden raz. Są w niej Twoje notatki i podkreślenia, które bez niej by zniknęły. Potem aplikacja sama zrobi z niej każdy nowy plik. Kopia zostaje na Twoim telefonie.</p><input type="file" id="file" aria-label="Kopia zapasowa z JW Library"></div>
+<div id="have" hidden><h4 id="ht"></h4><label><input type="radio" name="ow" id="ow0" checked>Zostaw moje wpisy, uzupełnij tylko puste pola</label><label><input type="radio" name="ow" id="ow1">Zastąp je odpowiedziami z aplikacji</label></div>
+<p id="msg" role="status"></p><button class="p w" id="save" disabled>Otwórz w JW Library</button><button class="s w" id="down" disabled style="margin-top:10px">Pobierz plik .jwlibrary</button>
+<p id="how" hidden>Wybierz z listy <b>JW Library</b> i potwierdź przywrócenie. Zastąpi ono obecne dane w JW Library zawartością tego pliku.</p>
+</div></dialog>
+<script>
+/* Tygodnie są w plikach dane/, wybory i kopia zostają w pamięci telefonu, plik .jwlibrary powstaje na miejscu. */
+{const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+const j=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error(u);return r.json()};
+const db={doc:p=>({get:async()=>{const v=ls.get(p);return{exists:!!v,data:()=>v}},set:async d=>ls.set(p,d)}),
+collection:()=>({where:(f,o,from)=>({onSnapshot:(ok,no)=>{(async()=>{try{const L=(await j('dane/index.json')).filter(w=>w>=from),D=await Promise.all(L.map(w=>j('dane/'+w+'.json')));ok({empty:!L.length,metadata:{fromCache:false},docs:L.map((id,i)=>({id,data:()=>D[i]}))})}catch(e){no?.(e)}})()}})})};
+const save=async({filename,data,share})=>{const f=new File([data],filename,{type:'application/octet-stream'});
+if(share&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return{status:'saved'}}catch(e){if(e.name==='AbortError')throw{code:'declined'}}}
+const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return{status:'saved'}};
+window.claude={use:async n=>n==='db'?db:n==='downloads'?{save}:null}}
+</script>
+<script>
+/* Wpisywanie odpowiedzi do kopii JW Library. Czysta funkcja: bajty kopii -> bajty nowej kopii. */
+function sha256(b){const K=[],H=[];let n=2;const fr=x=>((x-Math.floor(x))*4294967296)|0;while(K.length<64){let p=true;for(let i=2;i*i<=n;i++)if(n%i===0){p=false;break}if(p){if(H.length<8)H.push(fr(Math.sqrt(n)));K.push(fr(Math.cbrt(n)))}n++}
+const l=b.length,m=new Uint8Array(((l+72)>>6)<<6);m.set(b);m[l]=128;const v=new DataView(m.buffer);v.setUint32(m.length-8,Math.floor(l/536870912));v.setUint32(m.length-4,(l<<3)>>>0);const w=new Int32Array(64),r=(x,k)=>(x>>>k)|(x<<(32-k));
+for(let o=0;o<m.length;o+=64){for(let i=0;i<16;i++)w[i]=v.getInt32(o+i*4);for(let i=16;i<64;i++){const x=w[i-15],y=w[i-2];w[i]=w[i-16]+(r(x,7)^r(x,18)^(x>>>3))+w[i-7]+(r(y,17)^r(y,19)^(y>>>10))|0}
+let[a,c,d,e,f,g,h,j]=H;for(let i=0;i<64;i++){const t=j+(r(f,6)^r(f,11)^r(f,25))+((f&g)^(~f&h))+K[i]+w[i]|0,u=(r(a,2)^r(a,13)^r(a,22))+((a&c)^(a&d)^(c&d))|0;j=h;h=g;g=f;f=e+t|0;e=d;d=c;c=a;a=t+u|0}
+[a,c,d,e,f,g,h,j].forEach((x,i)=>H[i]=H[i]+x|0)}return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+const LOC='select LocationId from Location where DocumentId=? and Type=0 and MepsLanguage is null order by LocationId desc limit 1';
+function openBackup(bytes,SQL,fz){let z;try{z=fz.unzipSync(bytes)}catch{throw Error('To nie jest kopia zapasowa JW Library.')}
+if(!z['userData.db']||!z['manifest.json'])throw Error('W tym pliku nie ma danych JW Library. Wybierz plik z końcówką .jwlibrary.');
+const db=new SQL.Database(z['userData.db']);try{db.exec('select LocationId,TextTag,Value from InputField limit 1');db.exec('select DocumentId,IssueTagNumber,KeySymbol,MepsLanguage,Type from Location limit 1')}catch{throw Error('JW Library zmieniło budowę kopii. Aplikację trzeba dostosować, nic nie zostało zmienione.')}
+return{z,db,man:JSON.parse(fz.strFromU8(z['manifest.json']))}}
+const one=(db,q,p)=>{const r=db.exec(q,p);return r.length?r[0].values[0][0]:null};
+function countHave(b,items){return items.filter(i=>{const l=one(b.db,LOC,[i.doc]);const v=l&&one(b.db,'select Value from InputField where LocationId=? and TextTag=?',[l,i.f]);return v&&v.trim()&&v.trim()!==i.t.trim()}).length}
+function writeBackup(b,items,over,name,fz){const{db}=b;let n=0,kept=0;db.run('begin');try{for(const i of items){let l=one(db,LOC,[i.doc]);if(l==null){l=(one(db,'select max(LocationId) from Location')||0)+1;db.run('insert into Location(LocationId,DocumentId,IssueTagNumber,KeySymbol,Type) values(?,?,?,?,0)',[l,i.doc,i.issue,i.sym])}
+const v=one(db,'select Value from InputField where LocationId=? and TextTag=?',[l,i.f]);if(!over&&!i.force&&v&&v.trim()&&v.trim()!==i.t.trim()){kept++;continue}
+db.run('insert or replace into InputField(LocationId,TextTag,Value) values(?,?,?)',[l,i.f,i.t]);if(!i.force)n++}db.run('commit')}catch(e){db.run('rollback');throw e}
+if(one(db,'pragma integrity_check')!=='ok')throw Error('Kopia nie przeszła sprawdzenia, więc jej nie zapisuję.');
+const d=db.export(),man=structuredClone(b.man);man.name=name;if(man.userDataBackup)man.userDataBackup.hash=sha256(d);
+const out={};for(const k in b.z)out[k]=k==='userData.db'?d:k==='manifest.json'?fz.strToU8(JSON.stringify(man)):b.z[k];return{data:fz.zipSync(out,{level:6}),n,kept}}
+</script>
+<script>{
+const $=i=>document.getElementById(i),ST=['Krótka','Spostrzegawcza','Dla dziecka','Dodatkowa'],
+DESC=['jedno krótkie, mądre pełne zdanie','2-3 pełne zdania, spostrzegawcza myśl, która łączy pytanie z innym wersetem biblijnym lub publikacją','wesoła, prosta i ciepła, taka, jaką może powiedzieć dziecko, 1-2 zdania','odpowiedź dodatkowa: 3-4 zdania, nowe spojrzenie na temat, łączące go z inną relacją biblijną, mądre i na temat'];
+const el=(t,p={},...c)=>{const e=document.createElement(t);for(const k in p)k==='on'?e.addEventListener('click',p.on):k.startsWith('aria')||k==='for'?e.setAttribute(k,p[k]):e[k]=p[k];e.append(...c.filter(x=>x!=null));return e};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const monday=(d=new Date)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return iso(x)};
+const shift=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))};
+const lab=s=>{const f=(x,o)=>{const[y,m,d]=x.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('pl-PL',o)};return f(s,{day:'numeric',month:'short'})+' – '+f(shift(s,6),{day:'numeric',month:'short'})};
+let weeks={},cur=monday(),tab=[0,6].includes(new Date().getDay())?'n':'t',P={},ready={},db=null,sample=null,dl=null,loaded=false,err='',editing=null,busy=null,B=null;
+const key=(s,q)=>'d'+s.doc+'_'+q.f,W=()=>weeks[cur],secs=()=>(W()?.sections||[]);
+const get=(s,q)=>{const p=(P[cur]||{})[key(s,q)]||{},dk=(P[cur]||{})['def_'+s.doc]??0,k=q.own?(p.k??4):(p.k??dk);const a=q.a[k];const o=(p.o||{})[k];return{k,t:k===5?'':o?.t??a?.t??'',s:o?.s??(o?.t!=null&&!o.keep?'':a?.s)??'',l:o?.l,mine:o!=null}};
+let timer={},writing={};
+function save(w=cur){if(!db||!ready[w])return;clearTimeout(timer[w]);timer[w]=setTimeout(async()=>{if(writing[w])return save(w);writing[w]=1;try{await db.doc('picks/'+w).set(JSON.parse(JSON.stringify(P[w]||{})));note('')}catch{note('Nie udało się zapisać wyboru. Sprawdź połączenie.')}writing[w]=0},600)}
+const note=t=>{err=t;foot()};
+function upd(s,q,f){const w=P[cur]??={},p=structuredClone(w[key(s,q)]||{});f(p);w[key(s,q)]=p;save()}
+async function loadP(w){if(!db||ready[w]||!weeks[w])return;try{const d=await db.doc('picks/'+w).get();P[w]={...(d.exists?structuredClone(d.data()):{}),...(P[w]||{})};ready[w]=1;if(w===cur&&!editing)draw()}catch{note('Nie mogę wczytać Twoich zmian.')}}
+const items=(only)=>secs().filter(s=>!only||only.includes(s.doc)).flatMap(s=>s.qs.map(q=>({doc:s.doc,sym:s.sym,issue:s.issue,f:q.f,t:get(s,q).t.trim()}))).filter(i=>i.t);
+function foot(){const n=items().length;$('bar').hidden=!n;$('sum').textContent=err||'Gotowe: '+n+' z '+secs().reduce((x,s)=>x+s.qs.length,0)+' okienek'}
+function card(s,q){const g=get(s,q),id=key(s,q),box=el('div',{className:'q',id});
+const redo=()=>{box.replaceWith(card(s,q));foot()};
+box.append(el('h3',{},el('span',{textContent:q.n}),q.q));
+const chips=el('div',{className:'ch'});
+(q.own?[]:ST.map((t,i)=>[t,i])).concat(q.own?[['Moja',4]]:[],[['Pomiń',5]]).forEach(([t,i])=>chips.append(el('button',{textContent:t,'aria-pressed':String(g.k===i),on:()=>{editing=null;upd(s,q,p=>p.k=i);redo()}})));box.append(chips);
+if(g.k===5){box.append(el('p',{className:'no',textContent:'To pole zostanie puste.'}));return box}
+if(q.own||editing===id){if(q.own)box.append(el('p',{className:'src',textContent:q.own}));const ta=el('textarea',{value:g.t,id:'ta_'+id,'aria-label':'Twoja odpowiedź: '+q.q});ta.addEventListener('input',()=>{upd(s,q,p=>{(p.o??={})[g.k]={t:ta.value}});foot()});box.append(ta);if(!q.own)box.append(el('div',{className:'act'},el('button',{textContent:'Gotowe',on:()=>{editing=null;redo()}}),el('button',{textContent:'Przywróć pierwotną',on:()=>{editing=null;upd(s,q,p=>{(p.o??={})[g.k]=null;delete p.o[g.k]});redo()}})));return box}
+box.append(el('p',{className:'a',textContent:g.t}));
+if(g.s)box.append(el('p',{className:'src',textContent:'Skąd: '+g.s}));
+(g.l||[]).forEach(l=>{if(/^https:\/\//.test(l.url))box.append(el('p',{className:'src'},el('a',{href:l.url,textContent:l.title||l.url})))});
+const st=el('span',{className:'src',role:'status'}),act=el('div',{className:'act'},el('button',{textContent:'Popraw',on:()=>{editing=id;redo();$('ta_'+id)?.focus()}}),el('button',{textContent:'Kopiuj',on:async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(g.t);b.textContent='Skopiowano'}catch{b.textContent='Nie udało się'}}}));
+if(sample)act.append(el('button',{textContent:busy===id?'Piszę…':'Inna wersja',disabled:!!busy,on:async()=>{const w=cur;busy=id;redo();try{const web=g.k===3&&(await sample.limits?.())?.webSearch;const r=await sample(`Pomagasz przygotować się do zebrania Świadków Jehowy. Materiał: „${s.title}” (${s.pub}). Pytanie: ${q.q}. Sens odpowiedzi według materiału: ${q.a[0].t}\nObecna wersja: ${g.t}\nNapisz po polsku INNĄ wersję w stylu: ${DESC[g.k]}. Naturalnie, jak mówi człowiek, pełnymi zdaniami, bez myślników. Podawaj tylko wersety i publikacje, których jesteś pewien, nie wymyślaj cytatów ani numerów.${web?' Możesz poszukać na jw.org i wol.jw.org.':''} Zwróć dokładnie dwie części: samą odpowiedź, potem w nowej linii „SKĄD:” i skróty wersetów.`,{modelTier:'complex',cache:false,...(web?{webSearch:true}:{})});
+const[t,src='']=r.text.split(/\n?\s*SKĄD:\s*/);if(!t.trim())throw 0;if(w===cur)upd(s,q,p=>{(p.o??={})[g.k]={t:t.trim(),s:(src.trim()?src.trim()+' ':'')+'(nowa wersja, sprawdź wersety)',l:(r.sources||[]).slice(0,3).map(x=>({url:x.url,title:x.title}))}});busy=null;draw()}catch(e){busy=null;draw();note(e?.code==='rate_limited'?'Limit na teraz wyczerpany, spróbuj później.':'Nie udało się napisać nowej wersji.')}}}));
+box.append(act,st);return box}
+function draw(){const m=$('main');m.replaceChildren();$('wl').textContent=W()?.label||lab(cur);const t=monday();$('now').textContent=cur===t?'Ten tydzień':cur===shift(t,7)?'Przyszły tydzień':cur<t?'Miniony tydzień':'Kolejne tygodnie';
+$('tn').setAttribute('aria-selected',tab==='n');$('tt').setAttribute('aria-selected',tab==='t');
+const L=Object.keys(weeks).sort();$('prev').disabled=!L.some(x=>x<cur);$('next').disabled=!L.some(x=>x>cur);
+const list=secs().filter(s=>s.tab===tab);
+if(!list.length){const nx=L.find(x=>x>cur&&weeks[x].sections.some(s=>s.tab===tab));m.append(el('div',{className:'empty'},el('h2',{textContent:!loaded?'Wczytuję odpowiedzi…':tab==='t'?'Brak programu Życie i służba na ten tydzień':'Brak Strażnicy na ten tydzień'}),el('p',{textContent:!loaded?err:nx?'Kolejny tydzień jest już przygotowany.':'Nowy tydzień pojawia się w piątek po 20:00.'}),nx?el('button',{className:'p',textContent:'Pokaż kolejny tydzień',on:()=>go(nx)}):null))}
+for(const s of list){const sec=el('section',{className:'sec'},el('h2',{textContent:s.title}),el('p',{className:'pub'},s.pub+' · ',el('a',{href:s.url,textContent:'otwórz artykuł'})));
+const d=(P[cur]||{})['def_'+s.doc]??0;sec.append(el('div',{className:'all'},'Wszędzie:',el('div',{className:'ch'},...ST.map((t,i)=>el('button',{textContent:t,'aria-pressed':String(d===i),on:()=>{const w=P[cur]??={};w['def_'+s.doc]=i;s.qs.forEach(q=>{if(!q.own&&w[key(s,q)])delete w[key(s,q)].k});save();draw()}})))));
+s.qs.forEach(q=>sec.append(card(s,q)));m.append(sec)}foot()}
+function go(w){cur=w;editing=null;draw();loadP(w);scrollTo(0,0)}
+$('prev').onclick=()=>go(Object.keys(weeks).sort().filter(x=>x<cur).pop());$('next').onclick=()=>go(Object.keys(weeks).sort().find(x=>x>cur));
+for(const[i,t]of[['tn','n'],['tt','t']])$(i).onclick=()=>{tab=t;editing=null;draw()};
+/* plik; oryginalna kopia i lista wpisanych odpowiedzi zostają w pamięci tego telefonu */
+const idb=(m,f)=>new Promise((ok,no)=>{const o=indexedDB.open('zebrania',1);o.onupgradeneeded=()=>o.result.createObjectStore('kopia');o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('kopia',m),q=f(t.objectStore('kopia'));t.oncomplete=()=>{o.result.close();ok(q.result)};t.onabort=t.onerror=()=>{o.result.close();no(t.error)}}});
+const memGet=async()=>{try{return await idb('readonly',s=>s.get('b'))}catch{return null}},memSet=async v=>{try{await idb('readwrite',s=>s.put(v,'b'));return true}catch{return false}};
+const when=x=>{const d=new Date(String(x).replace(/([+-]\d\d)(\d\d)$/,'$1:$2'));return isNaN(d)?'nieznanej daty':d.toLocaleString('pl-PL',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})};
+let M=null;const show=()=>{$('mem').hidden=!M;$('ask').hidden=!!M;if(M)$('mw').textContent=when(M.when)};
+async function useCopy(bytes){const SQL=await lib(),b=openBackup(bytes,SQL,fflate);b.raw=new Uint8Array(b.z['userData.db']);b.SQL=SQL;B=b;recheck()}
+const chosen=()=>secs().filter(s=>$('c'+s.doc)?.checked).map(s=>s.doc);
+const msg=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
+function recheck(){$('how').hidden=!B;const it=items(chosen());$('save').disabled=$('down').disabled=!B||!it.length||!dl;if(!B){$('have').hidden=true;return}const h=countHave(B,it);$('have').hidden=!h;$('ht').textContent='W '+h+(h===1?' polu':' polach')+' masz już własny tekst';msg(it.length?'Kopia odczytana. Do wpisania: '+it.length+'.':'Zaznacz, co wpisać.')}
+$('mk').onclick=()=>{$('pick').replaceChildren(...secs().map(s=>el('label',{},el('input',{type:'checkbox',id:'c'+s.doc,checked:true,onchange:recheck}),s.title)));B?.db.close();B=null;$('file').value='';$('how').hidden=true;$('have').hidden=true;$('save').disabled=$('down').disabled=true;memGet().then(async m=>{M=m||null;show();if(M&&!B)try{msg('Przygotowuję…');await useCopy(M.bytes)}catch(x){msg(x.message,true)}});msg('');$('dlg').showModal()};
+$('cl').onclick=()=>$('dlg').close();
+let libs;const lib=()=>libs??=(async()=>{const add=(u)=>new Promise((r,j)=>{const x=document.createElement('script');x.src=u;x.onload=r;x.onerror=()=>j(Error('Brak połączenia z internetem. Spróbuj ponownie.'));document.head.append(x)});await Promise.all([add('fflate.js'),add('sql-asm.js')]);return initSqlJs()})().catch(e=>{libs=null;throw e});
+$('file').onchange=async e=>{const f=e.target.files[0];B?.db.close();B=null;recheck();if(!f)return;msg('Czytam kopię…');try{const bytes=new Uint8Array(await f.arrayBuffer());await useCopy(bytes);const m={bytes,when:B.man.creationDate||'',applied:{}};if(await memSet(m)){M=m;show()}else{M=null;msg('Kopia odczytana, ale telefon nie pozwolił jej zapamiętać. Następnym razem wczytasz ją ponownie.')}}catch(x){msg(x.message||'Nie mogę odczytać pliku.',true)}};
+$('nw').onclick=()=>{$('ask').hidden=false;$('askt').textContent='Zrób w JW Library świeżą kopię i wybierz ją tutaj. Zastąpi tę zapamiętaną.';$('file').value='';$('file').click()};
+const zapisz=async share=>{$('save').disabled=$('down').disabled=true;const name='JW odpowiedzi '+cur+'.jwlibrary';try{B.db.close();B.db=new B.SQL.Database(B.raw);const cs=chosen(),now=items(cs),ap={...(M?.applied||{})};for(const k in ap)if(cs.includes(ap[k].doc)&&secs().some(s=>s.doc===ap[k].doc))delete ap[k];
+const r=writeBackup(B,[...Object.values(ap).map(i=>({...i,force:true})),...now],$('ow1').checked,name,fflate);await dl.save({filename:name,data:r.data,share});if(M){now.forEach(i=>ap[i.doc+'|'+i.f]=i);M.applied=ap;await memSet(M)}B.db.close();B.db=new B.SQL.Database(B.raw);msg('Gotowe: '+r.n+' odpowiedzi w pliku'+(r.kept?', '+r.kept+' Twoich zostawionych':'')+'.');}catch(x){msg(x.code==='declined'?'Zapis anulowany.':x.code?'Nie udało się zapisać pliku. Spróbuj ponownie.':x.message,true)}$('save').disabled=$('down').disabled=false};$('save').onclick=()=>zapisz(true);$('down').onclick=()=>zapisz(false);
+draw();
+(async()=>{const u=n=>self.claude?.use?.(n)?.catch?.(()=>null)??null;const slow=setTimeout(()=>{if(!loaded){err='To trwa dłużej niż zwykle. Sprawdź połączenie.';draw()}},10000);
+u('downloads')?.then?.(x=>{dl=x});u('sample')?.then?.(x=>{sample=x;if(!editing)draw()});db=await u('db');
+if(!db){clearTimeout(slow);err='Zaloguj się w Claude, żeby zobaczyć odpowiedzi.';draw();return}
+db.collection('weeks').where('start','>=',shift(monday(),-28)).onSnapshot(s=>{if(s.empty&&s.metadata.fromCache)return;clearTimeout(slow);err='';weeks={};s.docs.forEach(d=>weeks[d.id]=d.data());const first=!loaded;loaded=true;if(first){if(!W()){const n=Object.keys(weeks).sort();cur=n.find(x=>x>=cur)||n.pop()||cur}}if(!editing)draw();loadP(cur)},()=>{clearTimeout(slow);err='Nie mogę wczytać odpowiedzi. Otwórz aplikację ponownie.';draw()})})();
+}</script></body></html>
