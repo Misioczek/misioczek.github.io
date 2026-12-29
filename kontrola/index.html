@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kontrola</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0e3b2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kontrola">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="ikona-180.png">
+<link rel="icon" href="ikona-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src 'self';connect-src 'self';manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;background:#0e3b2e;color:#fff;font:17px/1.5 -apple-system,system-ui,sans-serif;display:grid;place-items:center;padding:24px}
+main{width:100%;max-width:420px}img{width:96px;height:96px;border-radius:22px;display:block}
+h1{font-size:34px;line-height:1.1;margin:20px 0 10px}p{margin:0 0 16px;color:#cfe3d9}ol{margin:0 0 16px;padding-left:22px;color:#fff}li{margin:8px 0}
+input,button{font:inherit;width:100%;border:0;border-radius:14px;min-height:52px;padding:12px 16px}
+input{background:#fff;color:#0d1512;margin:6px 0 12px;font-size:18px}button{background:#c6f432;color:#0e3b2e;font-weight:700;cursor:pointer}button:disabled{opacity:.6}
+#msg{margin-top:14px;min-height:1.5em;color:#ffd9d5}[hidden]{display:none}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body><main><img src="ikona-192.png" alt=""><h1>Kontrola</h1>
+<div id="dodaj" hidden><p>Najpierw dodaj ikonę:</p><ol><li>Stuknij przycisk Udostępnij.</li><li>Wybierz „Do ekranu początkowego”.</li><li>Otwórz Kontrolę z nowej ikony i tam wpisz kod.</li></ol></div>
+<form id="f" hidden><label for="kod">Kod dostępu, tylko za pierwszym razem</label><input id="kod" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><button id="ok">Otwórz</button></form>
+<div id="msg" role="status"></div></main>
+<script>
+const KESZ='kontrola-1.8-885c53ac9f';
+const bazaK=()=>new Promise((t,n)=>{const r=indexedDB.open('kontrola',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>t(r.result);r.onerror=()=>n(r.error)});
+const klucz=async nowy=>{const b=await bazaK();return new Promise((t,n)=>{const x=b.transaction('k',nowy?'readwrite':'readonly'),r=nowy?x.objectStore('k').put(nowy,'klucz'):x.objectStore('k').get('klucz');x.oncomplete=()=>{b.close();t(r.result)};x.onerror=()=>n(x.error)})};
+const otworzTresc=async(bufor,k)=>new Response(await crypto.subtle.decrypt({name:'AES-GCM',iv:bufor.slice(0,12)},k,bufor.slice(12)),{headers:{'Content-Type':'text/html; charset=utf-8'}});
+const $=i=>document.getElementById(i),iphone=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+const ikona=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+$(iphone&&!ikona?'dodaj':'f').hidden=false;
+const sw='serviceWorker'in navigator?navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}):Promise.reject();sw.catch(()=>{});
+$('f').addEventListener('submit',async e=>{e.preventDefault();const kod=$('kod').value.toLowerCase().replace(/[^a-z0-9]/g,'');if(!kod)return;
+  $('ok').disabled=true;$('msg').textContent='Otwieram…';let krok='siec';
+  try{
+    await sw;await navigator.serviceWorker.ready;
+    const r=await fetch('tresc.bin');if(!r.ok)throw 0;const bufor=await r.arrayBuffer();krok='kod';
+    const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(kod),'PBKDF2',false,['deriveKey']);
+    const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('kontrola-strona-1'),iterations:600000},m,{name:'AES-GCM',length:256},false,['decrypt']);
+    const tresc=await otworzTresc(bufor,k);krok='zapis';
+    await klucz(k);await(await caches.open(KESZ)).put('./otwarta',tresc);location.reload();
+  }catch(x){$('ok').disabled=false;$('msg').textContent=krok==='kod'?'Zły kod. Sprawdź go i spróbuj jeszcze raz.':krok==='siec'?'Nie udało się pobrać Kontroli. Włącz internet i spróbuj jeszcze raz.':'Nie udało się zapisać Kontroli w telefonie. Sprawdź, czy jest wolne miejsce.'}
+});
+</script></body></html>
