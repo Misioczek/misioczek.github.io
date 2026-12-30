@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Szkatułka i szafa</title>
+<meta name="claude:search" content="Aplikacja po polsku do dobierania biżuterii do ubrań. Wrzuca się same zdjęcia ubrań i biżuterii, a rodzaj, kolor i metal rozpoznają się automatycznie. Potem wybiera się, ile kolczyków, naszyjników, bransoletek i pierścionków założyć, i aplikacja układa pasujące komplety z uzasadnieniem. Różowo-bordowy wygląd, przeciąganie biżuterii na zdjęcie ubrania, zapisane zestawy. Wirtualna szafa, stylistka, outfit planner.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Szkatułka"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#42102a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="ikona-180.png"><link rel="icon" href="ikona-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:'Bodoni Moda';src:url(f/bodoni.woff2) format('woff2');font-weight:500;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:'Bodoni Moda';src:url(f/bodoni-ext.woff2) format('woff2');font-weight:500;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+2020,U+20A0-20AB}
+@font-face{font-family:'Figtree';src:url(f/figtree.woff2) format('woff2');font-weight:400 600;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:'Figtree';src:url(f/figtree-ext.woff2) format('woff2');font-weight:400 600;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+2020,U+20A0-20AB}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0d15);--ink:light-dark(#2b0f1b,#fbeaee);--sub:light-dark(#74505d,#d0a9b4);--line:light-dark(#ecd3d9,#47232f);--rose:light-dark(#f1c3cb,#a56b79);--soft:light-dark(#fbecef,#2f1620);--wine:light-dark(#42102a,#12060c);--red:light-dark(#b01041,#ff86a3);--on:light-dark(#fff,#2b0f1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Bodoni Moda",Didot,Georgia,serif;font-weight:500;line-height:1.1;margin:0}
+h2{font-size:30px}h3{font-size:21px}p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:99px;background:var(--bg);cursor:pointer;font-weight:500}
+button.main{background:var(--red);color:var(--on);border-color:var(--red);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+img{display:block;max-width:100%}
+.w{max-width:1160px;margin:auto;padding-inline:max(16px,3vw,env(safe-area-inset-left,0px))}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sub{color:var(--sub);font-size:15px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--wine);color:#fdeef1;padding-top:env(safe-area-inset-top,0px)}
+header .top{display:flex;align-items:center;gap:12px;padding-top:12px}
+header h1{font-size:26px;flex:1}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:0 10px;color:#eab9c4;flex:none;min-height:48px}
+nav button[aria-current=page]{color:#fff;border-color:#f1c3cb}
+#bar{background:var(--soft);padding:12px 0;font-size:15px}
+#bar .row{justify-content:space-between}
+</style>
+<header><div class="w"><div class="top"><h1>Szkatułka i szafa</h1></div>
+<nav aria-label="Widoki"><button data-view="dobierz">Dobierz</button><button data-view="ubrania">Ubrania</button><button data-view="bizuteria">Biżuteria</button><button data-view="zapisane">Zapisane</button></nav></div></header>
+<div id="bar" hidden><div class="w row"></div></div>
+
+<style>
+#dobierz{display:grid;grid-template-columns:minmax(0,1fr)}.pick{width:100%}
+.strip{display:flex;gap:10px;overflow-x:auto;padding-block:14px;scrollbar-width:none}
+.strip button{flex:none;width:76px;height:92px;padding:6px;border-radius:12px;background:var(--soft);border:2px solid transparent}
+.strip button img{width:100%;height:100%;object-fit:contain}
+.strip button[aria-pressed=true]{border-color:var(--red);background:var(--bg)}
+.strip .add{font-size:14px;line-height:1.2;color:var(--red);border:2px dashed var(--rose);background:none}
+.stagewrap{background:var(--rose);padding-block:10px 14px}
+.stage{position:relative;width:100%;max-width:600px;margin:auto;aspect-ratio:1/1.02;max-height:78vh;overflow:hidden}
+.stage>*{position:absolute;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center}
+.stage img{min-height:0;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.stage .ph img{width:auto;height:auto;max-width:100%;max-height:100%;border:5px solid #fff;border-radius:4px}
+.stage .jw{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;border:0;background:none;padding:0;min-height:0;border-radius:10px;z-index:2}
+.stage .jw.on{outline:2px dashed #42102a;outline-offset:3px;z-index:3}
+.stage .msg{inset:0;padding:24px;text-align:center;color:#2b0f1b}
+.pager{display:flex;align-items:center;justify-content:space-between;max-width:600px;margin:auto;gap:8px;color:#2b0f1b}
+.pager>div{text-align:center;line-height:1.25}.pager b{font:500 21px/1.1 "Bodoni Moda",Didot,serif;display:block}
+.pager button,.tools button{background:#fff;color:#2b0f1b;border:0}
+.pager button{width:48px;padding:0;font-size:22px}
+.tools{display:flex;justify-content:center;gap:6px;max-width:600px;margin:0 auto 8px;min-height:44px;align-items:center;color:#2b0f1b;font-size:15px}
+.tools button{padding:0 14px}
+.ctl{padding-block:22px;display:grid;gap:22px}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.step{background:var(--soft);border-radius:14px;padding:10px;display:grid;gap:6px}
+.step.zero{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.step svg{width:26px;height:26px;fill:none;stroke:var(--red);stroke-width:1.8;stroke-linecap:round;flex:none}
+.step .t{display:flex;gap:8px;align-items:center;font-weight:600;line-height:1.15}
+.step .t small{display:block;font-weight:400;color:var(--sub);font-size:13px}
+.step .n{display:flex;align-items:center;justify-content:space-between}
+.step .n button{width:44px;padding:0;font-size:22px}
+.step .n b{font:500 28px/1 "Bodoni Moda",Didot,serif}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:99px;cursor:pointer}
+.chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chips label:has(:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips label:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.chips i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px #0003;flex:none}
+fieldset{border:0;padding:0;margin:0}legend,.lg{font-weight:600;padding:0;margin-bottom:8px;display:block}
+.why{display:grid;gap:0}
+.why>div{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding-block:12px;border-bottom:1px solid var(--line)}
+.why .pic{width:56px;height:56px;object-fit:contain;background:var(--soft);border-radius:10px;padding:4px}
+.why b{display:block;line-height:1.25}.why span{font-size:15px;color:var(--sub)}.why .bad{color:var(--red)}
+.why .acts{display:flex;flex-direction:column;gap:4px}
+.why .acts button{min-height:44px;padding:0 12px;font-size:14px}
+.why .acts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.notes{padding-left:20px;margin:0}.notes .bad{color:var(--red)}
+#ai{background:var(--soft);border-radius:14px;padding:16px;display:grid;gap:10px}
+@media(min-width:900px){
+ #dobierz{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);max-width:1240px;margin:auto;align-items:start}
+ #dobierz .pick{grid-column:1/-1}.stagewrap{border-radius:20px;margin-left:max(16px,3vw);position:sticky;top:16px;padding:16px}
+ .ctl{padding-top:0;padding-bottom:40px}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
+<main>
+<section id="dobierz" hidden>
+ <div class="pick w"><div class="strip" id="strip" role="group" aria-label="Wybierz ubranie, do 3 sztuk"></div></div>
+ <div class="stagewrap">
+  <div class="tools" id="tools"></div>
+  <div class="stage" id="stage"></div>
+  <div class="w pager" id="pager"></div>
+ </div>
+ <div class="ctl w">
+  <div><div class="lg">Ile czego założyć</div><div class="row" id="presets" style="margin-bottom:10px"></div><div class="steps" id="steps"></div></div>
+  <div id="occ"></div>
+  <div id="metal"></div>
+  <div class="row"><button class="main" data-act="savelook">Zapisz zestaw</button><button data-act="aipick" id="aibtn" hidden>Niech dobierze Claude</button></div>
+  <div id="ai" hidden></div>
+  <div><h3>Dlaczego ten komplet</h3><div class="why" id="why"></div></div>
+ </div>
+</section>
+
+<style>
+.lib{padding-block:26px 60px}
+.lib .hd{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 12px;margin-top:16px}
+.grid .card{padding:0;border:0;border-radius:0;background:none;text-align:left;font-weight:400;display:block;height:auto}
+.grid .card .pic{grid-template:minmax(0,1fr)/minmax(0,1fr);aspect-ratio:1/1.12;background:var(--rose);border-radius:14px;padding:12px;display:grid;place-items:center;margin-bottom:8px;overflow:hidden}
+.grid .card .pic img{width:100%;height:100%;object-fit:contain;min-height:0}
+.grid .card.ph .pic{padding:0}.grid .card.ph .pic img{object-fit:cover}
+.grid b{display:block;line-height:1.25}.grid small{color:var(--sub);font-size:14px}
+.empty{background:var(--rose);color:#2b0f1b;border-radius:20px;padding:32px 22px;display:grid;gap:14px;justify-items:start;max-width:620px}
+.looks{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.looks .mini{background:var(--rose);border-radius:14px;padding:6px;margin-bottom:8px}
+.looks .stage{pointer-events:none}
+</style>
+<section id="ubrania" class="lib w" hidden></section>
+<section id="bizuteria" class="lib w" hidden></section>
+<section id="zapisane" class="lib w" hidden></section>
+<p id="wait" class="w" style="padding-block:60px">Otwieram szkatułkę…</p>
+</main>
+
+<style>
+dialog{width:min(600px,100%);max-width:100%;max-height:min(94dvh,900px);border:0;border-radius:20px;padding:0;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#1d0d15b8}
+dialog form,.res,.busy{display:grid;gap:20px;padding:20px}
+dialog{padding-top:env(safe-area-inset-top,0px)!important}
+.busy{padding-block:60px;justify-items:center;text-align:center}progress{width:min(280px,100%);height:10px;accent-color:var(--red)}
+.got{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start}.got .shot{height:140px;padding:8px}.got .chips{margin-top:10px}.got .chips label{padding:0 11px;font-size:15px}.got .row{margin-top:10px}.got .row button{padding:0 13px;font-size:15px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:4px}summary::-webkit-details-marker{display:none}
+dialog .foot{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);margin:0 -20px -20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;flex-wrap:wrap;z-index:2}
+dialog .foot .main{flex:1}
+.shot{grid-template:minmax(0,1fr)/minmax(0,1fr);background:var(--rose);border-radius:14px;height:min(38vh,300px);display:grid;place-items:center;padding:12px}
+.shot img{max-width:100%;max-height:100%;object-fit:contain;min-height:0;height:100%}
+input[type=text]{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);font-size:16px}
+input[type=range]{accent-color:var(--red);flex:1;min-height:44px}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:22px;height:22px;accent-color:var(--red)}
+@media(max-width:600px){dialog{height:100dvh;max-height:100dvh;border-radius:0;margin:0}}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;z-index:20;width:max-content;max-width:calc(100vw - 32px);min-height:52px}
+#toast button{background:none;border-color:currentColor}
+</style>
+<dialog id="dlg" aria-label="Rzecz"></dialog>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<input type="file" id="rfile" accept=".json,application/json" hidden>
+<div id="toast" role="status" hidden></div>
+<script src="engine.js"></script>
+<script src="demo.js"></script>
+<script src="eye.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
