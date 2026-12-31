@@ -8,7 +8,7 @@ const EYE = (() => {
   }
   const load = on => ready = ready || (async () => {
     const got = {}, tick = k => n => { got[k] = n; on && on(Object.values(got).reduce((s, x) => s + x, 0) / 23.9e6); };
-    const [mod, h, wasm, model] = await Promise.all([import('./m/ort.mjs'), fetch('m/heads2.json').then(r => r.json()), bytes('m/ort.wasm', tick('a')), bytes('m/oko.onnx', tick('b'))]);
+    const [mod, h, wasm, model] = await Promise.all([import('./m/ort.mjs'), fetch('m/heads3.json').then(r => r.json()), bytes('m/ort.wasm', tick('a')), bytes('m/oko.onnx', tick('b'))]);
     ort = mod.default && mod.default.env ? mod.default : mod; ort.env.wasm.numThreads = 1; ort.env.wasm.wasmBinary = wasm.buffer;
     ses = await ort.InferenceSession.create(model, { executionProviders: ['wasm'] });
     heads = Object.fromEntries(Object.entries(h).map(([k, v]) => { const b = atob(v.w), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return [k, { k: v.k, b: v.b, w: new Float32Array(u.buffer) }]; }));
@@ -24,7 +24,7 @@ const EYE = (() => {
   const head = (n, e) => { const h = heads[n], z = h.k.map((_, i) => { let s = h.b[i]; for (let j = 0; j < 512; j++) s += h.w[i * 512 + j] * e[j]; return s; }), m = Math.max(...z), x = z.map(v => Math.exp(v - m)), t = x.reduce((a, b) => a + b, 0), i = z.indexOf(m); return { v: h.k[i], p: x[i] / t }; };
   async function see(canvas) {
     const r = await ses.run({ pixel_values: tensor(canvas) }), v = r[ses.outputNames[0]].data; let n = 0; for (const x of v) n += x * x; n = Math.sqrt(n); const e = Array.from(v, x => x / n);
-    const kind = head('kind', e), type = head(kind.v, e); return { kind: kind.v, type: type.v, sure: kind.p * type.p, metal: head('metal', e), pattern: head('pattern', e), neck: head('neck', e), bag: head('bag', e) };
+    const kind = head('kind', e), type = head(kind.v, e); return { kind: kind.v, type: type.v, sure: kind.p * type.p, metal: head('metal', e), pattern: head('pattern', e), neck: head('neck', e), bag: head('bag', e), shoe: head('shoe', e) };
   }
   return { load, see };
 })();

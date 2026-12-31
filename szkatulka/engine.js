@@ -22,7 +22,9 @@ E.STONES = {
     .map(k => [k, [E.PAL[k][0], E.PAL[k][1]]]))
 };
 E.CLOTH = { sukienka: 'Sukienka', gora: 'Bluzka / góra', okrycie: 'Marynarka / okrycie', dol: 'Spódnica / spodnie' };
-E.JEWEL = { kolczyki: 'Kolczyki', naszyjnik: 'Naszyjnik', broszka: 'Broszka', bransoletka: 'Bransoletka', zegarek: 'Zegarek', pierscionek: 'Pierścionek', torebka: 'Torebka' };
+E.JEWEL = { kolczyki: 'Kolczyki', naszyjnik: 'Naszyjnik', broszka: 'Broszka', bransoletka: 'Bransoletka', zegarek: 'Zegarek', pierscionek: 'Pierścionek', torebka: 'Torebka', buty: 'Buty' };
+E.plain = t => t === 'torebka' || t === 'buty'; // dodatki opisane kolorem, a nie metalem i kamieniem
+E.SHOE = { szpilki: 'Na obcasie', plaskie: 'Płaskie / baleriny', sandaly: 'Sandały', sportowe: 'Sportowe', botki: 'Botki / kozaki' };
 E.BAG = { 1: 'Mała / kopertówka', 2: 'Średnia', 3: 'Duża' };
 E.HAIR = { rozpuszczone: 'Rozpuszczone', loki: 'Loki', polupiete: 'Półupięte', kucyk: 'Kucyk', warkocz: 'Warkocz', kok: 'Niski kok', wysoki: 'Wysoki kok', bob: 'Bob', krotkie: 'Krótkie' };
 E.NECK = { okragly: 'Okrągły', v: 'W serek (V)', lodka: 'Odkryte ramiona', golf: 'Golf / pod szyję', koszula: 'Kołnierzyk', brak: 'Nie dotyczy' };
@@ -56,6 +58,7 @@ const NECKTXT = {
   golf: 'długi naszyjnik dobrze wygląda na golfie', koszula: 'mieści się przy kołnierzyku', brak: ''
 };
 const BAGOCC = { codzien: [6, 9, 9], praca: [4, 8, 10], elegancko: [10, 6, 2], wieczor: [10, 6, 2] };
+const SHOEOCC = { codzien: { szpilki: 5, plaskie: 9, sandaly: 8, sportowe: 10, botki: 9 }, praca: { szpilki: 8, plaskie: 9, sandaly: 5, sportowe: 4, botki: 8 }, elegancko: { szpilki: 10, plaskie: 7, sandaly: 7, sportowe: 1, botki: 4 }, wieczor: { szpilki: 10, plaskie: 6, sandaly: 8, sportowe: 2, botki: 7 } };
 const SIZEOCC = { codzien: [9, 8, 4], praca: [9, 7, 2], elegancko: [7, 9, 7], wieczor: [4, 7, 10] };
 
 const neckScore = (j, c) => NECK[c.neck][{ krotki: 0, sredni: 1, dlugi: 2 }[j.len] ?? 1];
@@ -66,21 +69,22 @@ const HT = { v: 'dekolt w serek dobrze wygląda z włosami przy twarzy', okragly
 E.hair = (k, c) => { const i = HK.indexOf(k), n = HN[c.neck][i], o = HO[c.occ][i]; return { s: n * .6 + o * .4, good: n >= 8 && HT[c.neck] ? HT[c.neck] : o >= 9 ? 'pasuje do tej okazji' : '', bad: n < 5 ? 'włosy giną na golfie, lepiej je upiąć' : o < 6 ? 'trochę zbyt swobodna na tę okazję' : '' }; };
 E.bestHair = c => HK.filter(k => k !== 'bob' && k !== 'krotkie').sort((a, b) => E.hair(b, c).s - E.hair(a, c).s)[0]; // bob i krótkie to strzyżenia, nie da się ich doradzić na dziś
 
-// torebka: kolor, wielkość do okazji, okucia
+// torebka i buty: kolor, a do okazji wielkość albo fason
 const fitBag = (j, c, add) => {
   const k = E.PAL[j.color] ? j.color : 'czarny', n = E.PAL[k][0], loud = c.colors.filter(x => !E.PAL[x][2]);
   if (!c.colors.length) add(.4, 7);
-  else if (c.colors.includes(k)) add(.4, c.pattern ? 9.5 : 8, `torebka w kolorze ubrania (${n})`);
+  else if (c.colors.includes(k)) add(.4, c.pattern ? 9.5 : 8, `w kolorze ubrania (${n})`);
   else if (E.PAL[k][2]) add(.4, 8, `spokojny kolor (${n}) pasuje do wszystkiego`);
   else if (!loud.length) add(.4, 8.8, `kolor (${n}) ożywia spokojne ubranie`);
   else { const h = hue(E.PAL[k][1]), d = Math.min(...loud.map(x => { const q = Math.abs(h - hue(E.PAL[x][1])); return Math.min(q, 360 - q); })); if (d < 35) add(.4, 8, `podobny ton (${n})`); else if (d > 145 && !c.pattern) add(.4, 7, `mocny kontrast (${n})`); else add(.4, 3, '', `kolor (${n}) gryzie się z ubraniem`); }
+  if (j.type === 'buty') { const f = E.SHOE[j.form] ? j.form : 'plaskie'; return add(.35, SHOEOCC[c.occ][f], 'fason w sam raz na tę okazję', f === 'sportowe' ? 'sportowe buty nie pasują na tę okazję' : f === 'szpilki' ? 'obcas to za dużo na tę okazję' : 'fason nie na tę okazję'); }
   const s = BAGOCC[c.occ][(+j.size || 2) - 1]; add(.35, s, 'wielkość w sam raz na tę okazję', +j.size === 1 ? 'za mała na tę okazję' : 'za duża na tę okazję, lepsza będzie kopertówka');
 };
 // ocena jednej sztuki: suma 0–10 oraz powody
 E.fit = (j, c) => {
   const parts = [], add = (w, s, good, bad) => parts.push({ w, s, good, bad });
   const names = c.colors.map(k => E.PAL[k][0]), col = names[0] || '';
-  if (j.type === 'torebka') fitBag(j, c, add); else {
+  if (E.plain(j.type)) fitBag(j, c, add); else {
   const mi = { zlote: 3, srebrne: 4, rozowe: 5 }[j.metal];
   if (mi && c.colors.length) {
     const s = avg(c.colors.map(k => E.PAL[k][mi])), m = { zlote: 'złoto', srebrne: 'srebro', rozowe: 'różowe złoto' }[j.metal];
@@ -131,11 +135,13 @@ E.setScore = (set, c) => {
   const metals = [...new Set(set.map(j => j.metal).filter(m => m && m !== 'mix' && m !== 'brak'))];
   if (metals.length === 1 && set.filter(j => j.metal === metals[0]).length > 1) { s += .8; notes.push({ ok: 1, t: `Wszystko w jednym metalu: ${E.METAL[metals[0]].toLowerCase()}.` }); }
   if (metals.length > 1) { s -= 1.3 * (metals.length - 1); notes.push({ ok: 0, t: `Mieszają się metale: ${metals.map(m => E.METAL[m].toLowerCase()).join(' i ')}.` }); }
-  const big = set.filter(j => j.type !== 'torebka' && +j.size === 3).length;
+  const big = set.filter(j => !E.plain(j.type) && +j.size === 3).length;
   if (big === 1 && set.length > 1) { s += .4; notes.push({ ok: 1, t: 'Jeden mocny akcent, reszta spokojna.' }); }
   if (big > 1) { s -= 1.2 * (big - 1); notes.push({ ok: 0, t: `${big} wyraziste sztuki naraz konkurują ze sobą.` }); }
   const stones = [...new Set(set.map(j => j.stone).filter(x => x && !['brak', 'perla', 'krysztal'].includes(x)))];
   if (stones.length > 1) { s -= .7 * (stones.length - 1); notes.push({ ok: 0, t: `Różne kolory kamieni: ${stones.map(k => E.STONES[k][0]).join(', ')}.` }); }
+  const bag = set.find(j => j.type === 'torebka'), sho = set.find(j => j.type === 'buty');
+  if (bag && sho) { const a = E.PAL[bag.color], b = E.PAL[sho.color]; if (a && a === b) { s += .5; notes.push({ ok: 1, t: `Torebka i buty w jednym kolorze: ${a[0]}.` }); } else if (a && b && !a[2] && !b[2]) { s -= .8; notes.push({ ok: 0, t: `Torebka (${a[0]}) i buty (${b[0]}) to dwa różne mocne kolory.` }); } }
   const n = set.filter(j => j.type === 'naszyjnik').map(j => j.len);
   if (n.length > 1) { if (new Set(n).size < n.length) { s -= 1; notes.push({ ok: 0, t: 'Naszyjniki tej samej długości będą się plątać.' }); } else { s += .4; notes.push({ ok: 1, t: 'Naszyjniki o różnych długościach ładnie się warstwują.' }); } }
   return { s: Math.max(0, Math.min(10, s)), notes };
